@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Integration Walkthrough</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+      color: #333;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(90deg, #32091e 0%, #8e3e53 35%, #b97a2b 100%);
+      color: white;
+      height: 60px;
+      padding: 0 24px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      height: 90px;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+      margin-right: 30px;
+      user-select: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 15px;
+    }
+
+    .tab {
+      font-size: 16px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #ffcc80;
+      user-select: none;
+      transition: background 0.3s, color 0.3s;
+    }
+    .tab:hover {
+      background: #ffcc80;
+      color: #4a2b2d;
+    }
+    .tab.active {
+      background: #ffcc80;
+      color: #4a2b2d;
+      border: 1px solid #ffcc80;
+      cursor: default;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 10px;
+    }
+
+    .header-button {
+      background: none;
+      border: 1px solid #ffcc80;
+      color: #ffcc80;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      user-select: none;
+    }
+
+    .header-button:hover {
+      background: #ffcc80;
+      color: #4a2b2d;
+    }
+
+    .step-container {
+      display: flex;
+      width: 100vw;
+      height: calc(100vh - 60px);
+    }
+
+    .left-panel {
+      width: 30%;
+      padding: 20px;
+      background: linear-gradient(to bottom, rgb(243, 240, 240));
+      overflow-y: auto;
+      border-right: 1px solid #ddd;
+    }
+
+    .right-panel {
+      width: 70%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .code-block {
+      background: #f9f9f9;
+      border: 1px solid #ccc;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      margin-top: 15px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 10px;
+      display: none; /* Hide audio controls */
+    }
+
+    video {
+      width: 100%;
+      height: auto;
+      max-height: 100%;
+      border-radius: 8px;
+      background: #000;
+    }
+    .platform-selector {
+  display: flex;
+  gap: 16px;
+}
+
+.dropdown {
+  position: relative;
+}
+
+.dropdown-btn {
+  background: #fff;
+  color: #000;
+  border: 1px solid #ccc;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  display: none;
+  min-width: 100px;
+  z-index: 10;
+}
+
+.dropdown-menu div {
+  padding: 8px 12px;
+  cursor: pointer;
+  color: #000;
+}
+
+.dropdown-menu div:hover {
+  background: #eee;
+}
+
+/* .dropdown:hover .dropdown-menu {
+  display: block;
+} */
+
+.dropdown-menu {
+  position: absolute;
+  top: 110%;
+  left: 0;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  display: none;
+  min-width: 120px;
+  z-index: 1000;
+}
+
+.dropdown-menu.show {
+  display: block;
+}
+
+/* Welcome Screen Styling */
+
+.welcome-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background: linear-gradient(135deg, #5a0f2e 0%, #8e3e53 40%, #b97a2b 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: white;
+  padding: 40px;
+  z-index: 9999;
+}
+
+.welcome-content {
+  max-width: 850px;
+}
+
+.welcome-heading {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+
+.welcome-subtext {
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.7;
+  margin-bottom: 50px;
+}
+
+.start-btn {
+  background: #f4c27a;
+  border: none;
+  padding: 14px 36px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.start-btn:hover {
+  background: #ffcc80;
+}
+
+  </style>
+</head>
+<body>
+  <!-- Welcome Screen -->
+<div id="welcomeScreen" class="welcome-screen">
+  <div class="welcome-content">
+
+    <h1 class="welcome-heading">
+      Welcome to the Integration Video Walkthrough Guide. We will
+      begin with the basic setup of the Smartech SDK.
+    </h1>
+
+    <p class="welcome-subtext">
+      Please note that the SDK versions shown in this walkthrough
+      are for reference only and may be outdated. We strongly
+      recommend using the latest SDK versions available at the time
+      of your integration.
+    </p>
+
+    <button id="startWalkthroughBtn" class="start-btn">
+      Start Walkthrough
+    </button>
+
+  </div>
+</div>
+
+  <header>
+    <div class="header-left">
+      <img class="logo" src="Netcore.png" alt="Logo" />
+      <div class="header-title">Integration Walkthrough</div>
+     <div class="platform-selector">
+
+  <!-- Native iOS Dropdown -->
+  <div class="dropdown">
+    <button class="dropdown-btn">Native iOS ▾</button>
+    <div class="dropdown-menu">
+      <div data-platform="native-ios-ce">CE</div>
+      <div data-platform="native-ios-px">PX</div>
+    </div>
+  </div>
+
+  <!-- React Native Dropdown -->
+  <div class="dropdown">
+    <button class="dropdown-btn">React Native iOS ▾</button>
+    <div class="dropdown-menu">
+      <div data-platform="react-native-ce">CE</div>
+      <div data-platform="react-native-px">PX</div>
+    </div>
+  </div>
+
+<!-- flutter Dropdown -->
+ <div class="dropdown">
+  <button class="dropdown-btn">Flutter ▾</button>
+  <div class="dropdown-menu">
+    <div data-platform="flutter-ce">CE</div>
+    <div data-platform="flutter-px">PX</div>
+  </div>
+</div>
+
+
+</div>
+
+    </div>
+    <div class="header-right">
+      <button class="header-button" id="prevButton">⏮ Previous</button>
+      <button class="header-button" id="playButton">▶ Play</button>
+      <button class="header-button" id="nextButton">⏭ Next</button>
+    </div>
+  </header>
+
+  <div class="step-container">
+    <div class="left-panel">
+      <h2 id="stepTitle">Step Title</h2>
+      <p id="stepDescription">Step description goes here.</p>
+      <div class="code-block" id="stepCode1"></div>
+      
+      <p id="stepDescription2" style="display: none;">Additional step description goes here.</p>
+      <div class="code-block" id="stepCode2" style="display: none;"></div>
+      <audio id="stepAudio">
+        <source id="stepAudioSrc" type="audio/mpeg" />
+      </audio>
+
+      <p id="stepDescription3" style="display: none;">Additional step description goes here.</p>
+      <div class="code-block" id="stepCode3" style="display: none;"></div>
+      <audio id="stepAudio">
+        <source id="stepAudioSrc" type="audio/mpeg" />
+      </audio>
+    </div>
+   
+  <!-- </div> -->
+    <div class="right-panel">
+      <video id="stepVideo" controls>
+        <source id="stepVideoSrc" type="video/mp4" />
+      </video>
+    </div>
+  </div>
+
+  <script>
+    const commonSteps = [
+    {
+  title: 'Step 1: Adding Smartech SDK dependency using CocoaPods',
+  description1: 'Navigate to your project and add the Smartech dependency.',
+  description2: 'Then install all the pods by running the following command in your project directory.',
+  code1: `pod 'Smartech-iOS-SDK', '~> 3.7.2'`,
+  code2: `pod install`,
+  audioSrc: 'iOS_files/Step1.mp3',
+  videoSrc: 'iOS_files/Step1.mp4'
+},
+
+      {
+        title: 'Step 2: Initialize Netcore SDK',
+        description1: 'Import smartech in App Delegate class.',
+        description2: 'Initialize the SDK in your project.',
+        description3:'Add the following snippet of a code  to the Main Target Info.plist file',
+        code1:'Import Smartech',
+        code2: `Smartech.sharedInstance().initSDK(with: self, withLaunchOptions: launchOptions)`,
+        code3: `<key>SmartechKeys</key>
+<dict>
+<key>SmartechAppGroup</key>
+<string>group.com.CompanyName.ProductName</string>
+<key>SmartechAppId</key>
+<string>abcdef123456abcdef123456abcd1234</string>
+<key>SmartechUseAdvId</key>
+<true/>
+<key>SmartechAutoFetchLocation</key>
+<true/>
+</dict>`,
+
+        audioSrc: 'iOS_files/Step2.mp3',
+        videoSrc: 'iOS_files/Step2.mp4'
+      },
+      {
+      title: 'Step 3: Adding SmartPush SDK dependency using CocoaPods',
+      description: 'In the Podfile add the SmartPush-iOS-SDK as a dependency.',
+      code1: `pod 'SmartPush-iOS-SDK', '~> 3.5.5'\n\npod install\n\nimport SmartPush`,
+      audioSrc: 'iOS_files/step3.mp3',
+      videoSrc: 'iOS_files/step3.mp4'
+    },
+    {
+      title: 'Step4: Adding and Configuring of Extensions in Your App',
+      description:' Add the following snippet to the Service Extensions Info.plist file.',
+      description2:'Modify NotificationService.swift class as shown below.',
+      code1: `<key>SmartechKeys</key>
+<dict>
+<key>SmartechAppGroup</key>
+<string>group.com.CompanyName.ProductName</string>
+<key>SmartechAppId</key>
+<string>abcdef123456abcdef123456abcd1234</string>
+<key>SmartechUseAdvId</key>
+<true/>
+<key>SmartechAutoFetchLocation</key>
+<true/>
+</dict>`,
+
+      code2: `import UserNotifications
+import SmartPush
+class NotificationService: UNNotificationServiceExtension {
+ let smartechServiceExtension = SMTNotificationServiceExtension()
+ override func didReceive(_ request: UNNotificationRequest, withContentHandler contentHandler: @escaping (UNNotificationContent) -> Void) {
+  if SmartPush.sharedInstance().isNotification(fromSmartech: request.content.userInfo) {
+    smartechServiceExtension.didReceive(request, withContentHandler: contentHandler)
+  }
+}
+ override func serviceExtensionTimeWillExpire() {
+  smartechServiceExtension.serviceExtensionTimeWillExpire()
+}
+}`,
+      audioSrc: 'iOS_files/Step4.mp3',
+      videoSrc: 'iOS_files/Step4.mp4'
+    },
+    {
+      title: 'Step5: Creating Content Extensions in Your App',
+      description: `Notification Content Extension is used only to display carousel notifications sent from Netcore CE.`,
+      code1: `<key>SmartechKeys</key>
+<dict>
+<key>SmartechAppGroup</key>
+<string>group.com.CompanyName.ProductName</string>
+<key>SmartechAppId</key>
+<string>abcdef123456abcdef123456abcd1234</string>
+<key>SmartechUseAdvId</key>
+<true/>
+<key>SmartechAutoFetchLocation</key>
+<true/>
+</dict>`,
+      code2: `import UIKit
+import SmartPush
+class NotificationViewController: SMTCustomNotificationViewController {
+   @IBOutlet var customPNView: UIView!
+   override func viewDidLoad() {
+      super.viewDidLoad()
+      self.customView = customPNView
+  }
+}`,
+      audioSrc: 'iOS_files/Step5.mp3',
+      videoSrc: 'iOS_files/Step5.mp4'
+    },
+    {
+      title: 'Step6: Creating StoryBoard',
+      description: 'Creating a storyboard inside a Content Extension in iOS development is necessary for customizing rich notifications.',
+      audioSrc: 'iOS_files/Step6.mp3',
+      videoSrc: 'iOS_files/Step6.mp4'
+    },
+    {
+  title: 'Step7: Configuring Content Extension Info.plist for Rich Notifications.',
+  description: `In your Content Extension's Info.plist under NSExtension -> NSExtensionAttributes:
+
+Change the UNNotificationExtensionCategory datatype to an Array with 3 values:
+a. Item 0: String with value "SmartechCarouselLandscapeNotification"
+b. Item 1: String with value "SmartechCarouselPortraitNotification"
+c. Item 2: String with value "SmartechPN"
+
+Add the following keys:
+- UNNotificationExtensionDefaultContentHidden: Boolean YES
+- UNNotificationExtensionUserInteractionEnabled: Boolean YES
+- UNNotificationExtensionInitialContentSizeRatio: Number 0.25`,
+  audioSrc: 'iOS_files/Step7.mp3',
+  videoSrc: 'iOS_files/Step7.mp4'
+},
+{
+      title: 'Step8: Enable app icon for custom push notifications.',
+      description: `By default, the Custom Push Notifications do not display the App Icon when expanded, unlike the default push notifications.To enable the App Icon visibility in the Custom Push Notifications, you must include the following steps:
+
+
+      1. Add your App Icon as image set in your assets of content extension.
+
+      2. In your Content Extensions Info.plist under SmartechKeys, add the SmartechNotificationIcon key with String value containing the name of the App Icon.
+       
+      The SDK will check for the SmartechNotificationIcon and render the UI. In case the icon is not passed or not found, then the notification will render, taking up the space of the icons.`,
+      audioSrc: 'iOS_files/Step8.mp3',
+      videoSrc: 'iOS_files/Step8.mp4'
+    },
+
+    {
+      title: 'Step9: AppDelegate Push Notification Methods',
+      description: 'To enable and manage push notifications in your iOS app, you need to implement a few essential methods inside the AppDelegate class. These methods handle the registration of the device with APNs (Apple Push Notification service), manage failures during registration, and process notifications received while the app is in the foreground or background.',
+      audioSrc: 'iOS_files/Step9.mp3',
+      videoSrc: 'iOS_files/Step9.mp4'
+    },
+
+  ];
+
+
+
+  //--------------common px steps -----------------------------------
+
+  const commonPxSteps = [
+   {
+  title: 'Step 1: Adding Smartech SDK dependency using CocoaPods',
+  description1: 'Navigate to your project and add the Smartech dependency.',
+  description2: 'Then install all the pods by running the following command in your project directory.',
+  code1: `pod 'Smartech-iOS-SDK', '~> 3.7.2'`,
+  code2: `pod install`,
+  audioSrc: 'iOS_files/Step1.mp3',
+  videoSrc: 'iOS_files/Step1.mp4'
+},
+
+      {
+        title: 'Step 2: Initialize Netcore SDK',
+        description1: 'Import smartech in App Delegate class.',
+        description2: 'Initialize the SDK in your project.',
+        description3:'Add the following snippet of a code  to the Main Target Info.plist file',
+        code1:'Import Smartech',
+        code2: `Smartech.sharedInstance().initSDK(with: self, withLaunchOptions: launchOptions)`,
+        code3: `<key>SmartechKeys</key>
+<dict>
+<key>SmartechAppGroup</key>
+<string>group.com.CompanyName.ProductName</string>
+<key>SmartechAppId</key>
+<string>abcdef123456abcdef123456abcd1234</string>
+<key>SmartechUseAdvId</key>
+<true/>
+<key>SmartechAutoFetchLocation</key>
+<true/>
+</dict>`,
+
+        audioSrc: 'iOS_files/Step2.mp3',
+        videoSrc: 'iOS_files/Step2.mp4'
+      },
+
+       {
+        title: 'Step 3: Add Hansel to podfile',
+        description1: 'In the podfile, add the following line to Main App target',
+        description2: 'Open terminal, go to the project directory and run the following command to update the pod',
+        description3:'Add the following snippet of a code  to the Main Target Info.plist file',
+        code1:` pod  'SmartechNudges', '~> 9.0.14'`,
+        code2: `pod install`,
+        code3: `<key>HanselKeys</key>
+	<dict>
+		<key>HanselAppId</key>
+		<string>value of app id</string>
+    <key>HanselAppKey</key>
+		<string>value of app key</string>
+	</dict>`,
+
+        audioSrc: 'iOS_files/step3- ios-px.mp3',
+        videoSrc: 'iOS_files/step3-ios-px.mp4'
+      },
+       {
+        title: 'Step 4: Send nudge events to your own analytics system (HanselEventsListener)',
+        description1: 'Please follow the below step if you wish to get nudge events shared back to your own analytics system.Create a class that implements the protocol HanselEventsListener with the following method.',
+        code1:`func fireHanselEventwithName(_ eventName:String,andProperties properties:[AnyHashable:Any]?) {
+	 
+   //Fire this hansel event using your analytics vendor as explained in the above section (Handling existing app events)
+ 
+ //e.g. AppCleverTap.recordEvent(eventName, properties: properties, cleverTap: cleverTap)
+
+//In case your app is using multiple analytics vendors, then please fire the hansel events with only one vendor
+}`,
+
+        audioSrc: 'iOS_files/Step4-ios-px.mp3',
+        videoSrc: 'iOS_files/step4-ios-px.mp4'
+      },
+
+       {
+        title: 'Step 5: Audience targeting based on user profile data',
+        description1: 'If you want to use server-side segments as the target audience - please follow the steps given for ',
+        description2: 'Client-side user profile data',
+        description3:'Custom Attributes',
+        code1:`link`,
+        code2: `//Setting User ID
+Hansel.getUser().setUserId("user_id")
+
+//Reset User ID and User attributes.
+Hansel.getUser().clear();`,
+
+
+        code3: `Hansel.getUser().putDoubleAttribute(25, forKey: "age")`,
+
+        audioSrc: 'iOS_files/step5-ios-px.mp3',
+        videoSrc: 'iOS_files/step5-ios-px.mp4'
+      },
+
+       {
+        title: 'Step 6: Setting up Test Device',
+        description1: 'If you want to use Pass the custom url to Smartech SDK-side segments as the target audience - please follow the steps given for ',
+        description2: 'If your app has opted into Scenes, please refer to below code snippets. This code should be added in the SceneDelegate file of the app.',
+        description3:'Custom Attributes',
+        code1:`func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+   Bool handleBySmartech = Smartech.sharedInstance().application(app, open: url, options: options);
+    if(!handleBySmartech) {
+        //Handle the url by the app
+    }
+    return true;        
+}`,
+        code2: `func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+    if let urlContext = connectionOptions.urlContexts.first {
+            let url = urlContext.url
+            let handledBySmartech = Smartech.sharedInstance().application(UIApplication.shared, open: url, options: [:])
+            if(!handledBySmartech) {
+                //This url should be handled by the app.
+            }
+    }
+}
+    
+func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    if let urlContext = URLContexts.first {
+            let url = urlContext.url
+            let handledBySmartech = Smartech.sharedInstance().application(UIApplication.shared, open: url, options: [:])
+            if(!handledBySmartech) {
+                //This url should be handled by the app.
+            }
+    }
+}`,
+
+
+        // code3: `Hansel.getUser().putDoubleAttribute(25, forKey: "age")`,
+
+        audioSrc: 'iOS_files/step6-ios-px.mp3',
+        videoSrc: 'iOS_files/step6-ios-px.mp4'
+      },
+//       
+       {
+        title: 'Step 7: Nudges - Handling Invisible Containers',
+        description1: 'If there is an invisible container, please follow the below steps for Product Experience SDK to ignore that container:  ',
+        description2: 'Add below code snippet to the layer of the transparent view that you want Product Experience SDK to ignore and set value as “true” for the key named “hansel_ignore_view”-side user profile data',
+        // description3:'Custom Attributes',
+        code1:`viewToBeIgnored.layer.setValue(true, forKey: "hansel_ignore_view”);`,
+
+        audioSrc: 'iOS_files/step7-ios-px.mp3',
+        videoSrc: 'iOS_files/step7-ios-px.mp4'
+      },
+
+
+];
+
+  // ----------------------------------------
+    // Platform-specific overrides for steps - use null for steps that are same as common
+    const platformOverrides = {
+      'native-ios': [
+        null,
+      ],
+      'react-native-ce': [
+        {
+          title: 'Step 1: Installing Smartech Base React Native',
+          description: 'Netcore CE provides a React-native SDK that enables app developers to track and engage their users and view valuable analytical insights on our powerful CE dashboard.',
+          code1: `npm install smartech-base-react-native`,
+          audioSrc: 'iOS_files/rn-step1.mp3',
+          videoSrc: 'iOS_files/rn-step1.mp4'
+        },
+        {
+          title: 'Step 3: Installing Smartech Push React Native',
+          description: 'Install Netcore CE React Native plugin using the npm package manager. And then link your native dependencies.',
+          code1: `npm install smartech-push-react-native`,
+          audioSrc: 'iOS_files/rn-step2.mp3',
+          videoSrc: 'iOS_files/rn-step2.mp4'
+        },
+        {
+          title: 'Step 10: Retrieving Deeplink Data',
+          description: `The below method will provide the deep link value and the custom payload when a push notification is clicked.
+          Use the below code when your smartech-base-react-native version is 3.5.0 or above, & smartech-push-react-native version is 3.5.0 or above..`,
+          code1: `import SmartechReact from 'smartech-base-react-native';
+import SmartechPushReact from 'smartech-push-react-native';
+
+// Deeplink callback for Push Notification, InappMessage and AppInbox
+ SmartechReact.addListener(SmartechReact.SmartechDeeplink, handleDeeplinkWithPayload);
+
+const handleDeeplinkWithPayload = (smartechData) => {
+     console.log('Smartech Data :: ', smartechData);
+     console.log('Smartech Deeplink :: ', smartechData.smtDeeplink);
+     console.log('Smartech CustomPayload:: ', smartechData.smtCustomPayload);
+  };
+
+//Remove this listener on cleanup
+SmartechReact.removeListener(SmartechReact.SmartechDeeplink);
+`,
+          audioSrc: 'iOS_files/rn-step3.mp3',
+          videoSrc: 'iOS_files/rn-step3.mp4'
+        }
+      ],
+      'flutter-ce': [
+        {
+          title: 'Step 1: Installing Netcore CE Flutter Plugin ',
+          description: 'Implement plugin in pubspecs.yaml file under dependencies:',
+          code1: `smartech_base: ^3.5.0`,
+          audioSrc: 'iOS_files/Flutter-CE-step1.mp3',
+          videoSrc: 'iOS_files/Flutter-CE-step1.mp4'
+        },
+        {
+          title: 'Step 3 : Installing Smartech Push for Flutter. ',
+          description: 'Implement plugin in pubspecs.yaml file under dependencies:',
+          code1: `smartech_push: ^3.5.0`,
+          audioSrc: 'iOS_files/Flutter-CE-step2.mp3',
+          videoSrc: 'iOS_files/Flutter-CE-step2.mp4'
+        },
+         {
+          title: 'Step 10 : Retrieving Deeplink Data for Flutter. ',
+          description: 'This method bridges deeplink data from native iOS to your Flutter application.',
+          code1: `
+// MARK: - Smartech Delegate Methods
+
+func handleDeeplinkAction(withURLString deeplinkURLString: String, andNotificationPayload notificationPayload: [AnyHashable : Any]?) {
+  print("SMTLogger: handleDeeplinkActionWithURLString passing notification data to base flutter plugin")
+  
+  SmartechBasePlugin.handleDeeplinkAction(deeplinkURLString, andCustomPayload:notificationPayload)
+}
+`,
+description1:"Handling deeplink on Flutter",
+code1:`Smartech().onHandleDeeplink((String? smtDeeplinkSource, String? smtDeeplink, Map<dynamic, dynamic>? smtPayload, Map<dynamic, dynamic>? smtCustomPayload) async {
+// Perform action on click of Notification
+});`,
+          audioSrc: 'iOS_files/Flutter-CE-step10.mp3',
+          videoSrc: 'iOS_files/Flutter-CE-step10.mp4'
+        },
+        
+      ]
+    };
+
+    //---platform specific steps
+
+    platformOverrides["native-ios-px"] = [
+  {
+    title: "Native iOS PX Step",
+    description: "Native iOS specific PX implementation",
+    audioSrc: "native-ios-px-step1.mp3",
+    videoSrc: "native-ios-px-step1.mp4"
+  }
+];
+
+platformOverrides["react-native-px"] = [
+   {
+  title: 'Step 1: Install Netcore CE React Native Nudges plugin using the npm package manager.',
+  description1: 'Basic setup link',
+  description2: 'ios px setup link',
+  code1: `npm install --save smartech-reactnative-nudges@1.0.18`,
+  code2: `pod install`,
+  audioSrc: 'iOS_files/rn-step1-ios-px.mp3',
+  videoSrc: 'iOS_files/rn-step1-ios-px.mp4'
+},
+ {
+        title: 'Step 2: Setting up Test Device',
+        description1: 'If you want to use Pass the custom url to Smartech SDK-side segments as the target audience - please follow the steps given for ',
+        description2: 'If your app has opted into Scenes, please refer to below code snippets. This code should be added in the SceneDelegate file of the app.',
+        description3:'Custom Attributes',
+        code1:`func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
+   Bool handleBySmartech = Smartech.sharedInstance().application(app, open: url, options: options);
+    if(!handleBySmartech) {
+        //Handle the url by the app
+    }
+    return true;        
+}`,
+        code2: `func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+    if let urlContext = connectionOptions.urlContexts.first {
+            let url = urlContext.url
+            let handledBySmartech = Smartech.sharedInstance().application(UIApplication.shared, open: url, options: [:])
+            if(!handledBySmartech) {
+                //This url should be handled by the app.
+            }
+    }
+}
+    
+func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    if let urlContext = URLContexts.first {
+            let url = urlContext.url
+            let handledBySmartech = Smartech.sharedInstance().application(UIApplication.shared, open: url, options: [:])
+            if(!handledBySmartech) {
+                //This url should be handled by the app.
+            }
+    }
+}`,
+
+
+        // code3: `Hansel.getUser().putDoubleAttribute(25, forKey: "age")`,
+
+        audioSrc: 'iOS_files/step6-ios-px.mp3',
+        videoSrc: 'iOS_files/step6-ios-px.mp4'
+},
+ {
+  title: 'Step 3: Events Listener, Actions Listener & Deeplink handling',
+  description1: 'Step 1: Import the HanselTrackerRn Module',
+  description2: 'Step 2: Register Listeners with Callback Methods',
+  code1: `import { HanselTrackerRn } from 'smartech-reactnative-nudges';`,
+  code2: `useEffect(() => {
+  HanselTrackerRn.addListener('HanselInternalEvent', (e) => {
+    console.log('Event Detail:', e);
+  });
+
+  HanselTrackerRn.addListener('HanselActionPerformed', (e) => {
+    console.log('Action Performed:', e.action);
+  });
+
+  HanselTrackerRn.addListener('HanselDeepLinkListener', (e) => {
+    console.log('DeepLink Listener URL:', e.deeplink);
+  });
+
+  HanselTrackerRn.registerHanselTrackerListener();
+  HanselTrackerRn.registerHanselActionListenerWithActionName('action-name');
+  HanselTrackerRn.registerHanselDeeplinkListener();
+}, []);`,
+  audioSrc: 'iOS_files/rn-step2-ios-px.mp3',
+  videoSrc: 'iOS_files/rn-step2-ios-px.mp4'
+},
+ {
+  title: 'Step 4: Nudges - Handling Invisible Containers',
+  description1: 'Add a nativeID to the Invisible Container',
+  description2: 'Once the screen loads, you must tell the SDK to ignore this container by calling:',
+  code1: `<View
+  nativeID={'hansel_ignore_container'}
+  style={styles.transparentView}
+  pointerEvents="none"
+/>`,
+  code2: `HanselRn.setNativeID();`,
+  audioSrc: 'iOS_files/rn-step3-ios-px.mp3',
+  videoSrc: 'iOS_files/rn-step3-ios-px.mp4'
+},
+ {
+    title: 'Step 7 : Audience targeting based on user profile data for React Native',
+    description: '',
+    // code1: 'implementation com.netcore.android:smartech-nudges:10.2.3',
+    // description1 : 'Perform Gradle Sync to build your project and incorporate the dependency additions noted above.',
+    audioSrc: 'iOS_files/rn-android-px step7.mp3',
+    videoSrc: 'iOS_files/rn-android-px step7.mp4'
+  },
+];
+
+platformOverrides["flutter-px"] = [
+   {
+  title: 'Step 1: Installing PX Flutter Plugin',
+  description1: 'Implement plugin in pubspecs.yaml file under dependencies:',
+  // description2: 'Once the screen loads, you must tell the SDK to ignore this container by calling:',
+  code1: `smartech_nudges: ^1.1.0`,
+  // code2: `HanselRn.setNativeID();`,
+  audioSrc: 'iOS_files/Flutter-PX-step1.mp3',
+  videoSrc: 'iOS_files/Flutter-PX-step1.mp4'
+},
+//step2 nativeios
+{
+  title: 'Step 3: Configure Apps Info.plist with Hansel Keys',
+  description1: 'Following is the source code snippet of apps Info.plist for key Hansel Keys:',
+  code1: `<key>HanselKeys</key>
+	<dict>
+		<key>HanselAppId</key>
+		<string>value of app id</string>
+    <key>HanselAppKey</key>
+		<string>value of app key</string>
+	</dict>`,
+  audioSrc: 'iOS_files/Flutter-PX-step3.mp3',
+  videoSrc: 'iOS_files/Flutter-PX-step3.mp4'
+},
+{
+  title: 'Step 4: Send nudge events to your own analytics system (HanselEventsListener)',
+  description1: 'Create a class that implements the HanselInternalEventsListener with the following method:',
+  description2: 'Registering the listener with Product Experience SDK on app initialisation.',
+  code1: `class _PxInternalEventsListener extends PxInternalEventsListener {
+
+  @override
+  void onEvent(String eventName, Map dataFromHansel) {
+    debugPrint('PXEvent: $eventName eventData : $dataFromHansel');
+  }
+}`,
+  code2: `NetcorePX.instance.registerPxInternalEventsListener(_globalPxInternalEventsListener);`,
+  audioSrc: 'iOS_files/Flutter-PX-step4.mp3',
+  videoSrc: 'iOS_files/Flutter-PX-step4.mp4'
+},
+ {
+  title: 'Step 5:Audience targeting based on user profile data',
+  // description1: 'Implement plugin in pubspecs.yaml file under dependencies:',
+  // description2: 'Once the screen loads, you must tell the SDK to ignore this container by calling:',
+  // code1: `smartech_nudges: ^1.1.0`,
+  // code2: `HanselRn.setNativeID();`,
+  audioSrc: 'iOS_files/Flutter-PX-Step5.mp3',
+  videoSrc: 'iOS_files/Flutter-PX-Step5.mp4'
+},
+// native ios step 6 - Step 6: Setting up Test Device
+{
+  title: 'Step 7:Handling Deeplink from Launch URL option',
+  description1: 'Please follow the below steps if you want to receive a callback for Button Action Launch Url whenever a button is clicked. This guide will help you register and implement a listener with the Product Experience SDK. Register the HanselDeepLinkListener in your main.dart class with the Product Experience SDK using the following code:',
+  description2: 'Register the HanselDeepLinkListener in your main.dart class',
+  code1: `class _PxDeeplinkListenerImpl extends PxDeeplinkListener {
+  @override
+  void onLaunchUrl(String url) {
+    debugPrint('PXDeeplink: $url');
+  }
+    
+}
+
+NetcorePX.instance.registerPxDeeplinkListener(_PxDeeplinkListenerImpl());
+`,
+  code2: `NetcorePX.instance.registerPxDeeplinkListener(_PxDeeplinkListenerImpl());`,
+  audioSrc: 'iOS_files/Flutter-PX-step7-nova.mp3',
+  videoSrc: 'iOS_files/Flutter-PX-Step7.mp4'
+},
+{
+  title: 'Step 8: handling Invisible container',
+  description1: 'If there is an invisible container, please follow the below steps for Product Experience SDK to ignore that container:',
+  code1: `key: ValueKey("anything_hsl_ignore");`,
+   
+  audioSrc: 'iOS_files/Flutter-PX-Step8.mp3',
+  videoSrc: 'iOS_files/Flutter-PX-Step8.mp4'
+},
+
+];
+function getStepsForPlatform(platform) {
+
+  // SPECIAL ORDER FOR REACT NATIVE CE
+if (platform === "react-native-ce") {
+
+  const rn = platformOverrides["react-native-ce"] || [];
+  const ios = commonSteps || [];   // ⭐ ADD THIS LINE
+
+  return [
+    rn[0],          // RN Step 1
+    ios[1],         // Native iOS Step 2
+    rn[1],          // RN Step 3
+    ...ios.slice(3),
+    rn[2]
+  ].filter(Boolean);
+}
+
+// SPECIAL ORDER FOR FLUTTER CE
+if (platform === "flutter-ce") {
+
+  const flutter = platformOverrides["flutter-ce"] || [];
+  const ios = commonSteps || [];
+
+  return [
+    flutter[0],      // Flutter Step 1
+    ios[1],          // Native iOS Step 2
+    flutter[1],      // Flutter Step 2
+    ...ios.slice(3), // Native iOS Step 4 onward
+       flutter[2] 
+  ].filter(Boolean);
+}
+
+ // React Native PX → ONLY its own steps
+  if (platform === "react-native-px") {
+    return platformOverrides["react-native-px"] || [];
+  }
+if (platform === "flutter-px") {
+  const flutterPx = platformOverrides["flutter-px"] || [];
+  const iosPx = commonPxSteps || [];
+
+  return [
+    flutterPx[0],      // Step 1
+    iosPx[1],          // Native PX Step 2
+    flutterPx[1],
+    flutterPx[2],
+    flutterPx[3],
+    iosPx[5],          // Native PX Step 6
+    flutterPx[4],
+    flutterPx[5]
+  ].filter(Boolean);
+}
+
+
+  // Other PX → use PX steps
+  if (platform.endsWith("-px")) {
+    return commonPxSteps;
+  }
+
+  // Default CE behaviour
+  const overrides = platformOverrides[platform] || [];
+  return commonSteps.map((step, idx) => overrides[idx] || step);
+}
+
+
+
+
+    const audio = document.getElementById('stepAudio');
+    const audioSrc = document.getElementById('stepAudioSrc');
+    const video = document.getElementById('stepVideo');
+    const videoSrc = document.getElementById('stepVideoSrc');
+    const codeBlock1 = document.getElementById('stepCode1');
+    const codeBlock2 = document.getElementById('stepCode2');
+    const codeBlock3 = document.getElementById('stepCode3');
+
+    const stepTitle = document.getElementById('stepTitle');
+    const stepDescription = document.getElementById('stepDescription');
+
+   let currentPlatform = 'native-ios-ce';
+
+    let currentSteps = getStepsForPlatform(currentPlatform);
+    let currentStep = 0;
+
+    function loadStep(index, startTime = 0) {
+  if (index < 0 || index >= currentSteps.length) return;
+  const step = currentSteps[index];
+
+  stepTitle.innerText = step.title;
+  stepDescription.innerText = step.description || '';
+  codeBlock1.innerText = step.code1 || '';
+
+  // Handle second description
+  const stepDescription2 = document.getElementById('stepDescription2');
+  if (step.description2) {
+    stepDescription2.innerText = step.description2;
+    stepDescription2.style.display = 'block';
+  } else {
+    stepDescription2.style.display = 'none';
+  }
+  // Handle third descrption
+  const stepDescription3 = document.getElementById('stepDescription3');
+  if (step.description3) {
+    stepDescription3.innerText = step.description3;
+    stepDescription3.style.display = 'block';
+  } else {
+    stepDescription3.style.display = 'none';
+  }
+
+  // Handle second code block
+  if (step.code2) {
+    codeBlock2.innerText = step.code2;
+    codeBlock2.style.display = 'block';
+  } else {
+    codeBlock2.style.display = 'none';
+  }
+
+  if (step.code3) {
+    codeBlock3.innerText = step.code3;
+    codeBlock3.style.display = 'block';
+  } else {
+    codeBlock3.style.display = 'none';
+  }
+
+  audioSrc.src = step.audioSrc || '';
+  videoSrc.src = step.videoSrc || '';
+  audio.load();
+  video.load();
+
+  audio.onloadedmetadata = () => { audio.currentTime = startTime; };
+  video.onloadedmetadata = () => { video.currentTime = startTime; };
+}
+
+
+    function playStep() {
+      audio.play();
+      video.play();
+    }
+
+    function pauseStep() {
+      audio.pause();
+      video.pause();
+    }
+
+    function nextStep() {
+      if (currentStep < currentSteps.length - 1) {
+        currentStep++;
+        loadStep(currentStep);
+        playStep();
+      } else {
+        alert('You have completed all steps!');
+      }
+    }
+
+    function previousStep() {
+      if (currentStep > 0) {
+        currentStep--;
+        loadStep(currentStep);
+        playStep();
+      }
+    }
+
+    document.getElementById('playButton').addEventListener('click', () => {
+      if (audio.paused) {
+        playStep();
+      } else {
+        pauseStep();
+      }
+    });
+    document.getElementById('nextButton').addEventListener('click', nextStep);
+    document.getElementById('prevButton').addEventListener('click', previousStep);
+
+    // Sync audio and video play/pause
+    audio.addEventListener('play', () => { if (video.paused) video.play(); });
+    video.addEventListener('play', () => { if (audio.paused) audio.play(); });
+
+    video.addEventListener('pause', () => { if (!audio.paused) audio.pause(); });
+    audio.addEventListener('pause', () => { if (!video.paused) video.pause(); });
+
+    video.addEventListener('seeking', () => {
+      audio.currentTime = video.currentTime;
+    });
+
+    // Dropdown click toggle
+document.querySelectorAll('.dropdown-btn').forEach(button => {
+  button.addEventListener('click', function (e) {
+
+    e.stopPropagation();
+
+    const dropdown = this.parentElement;
+    const menu = dropdown.querySelector('.dropdown-menu');
+
+    // Close all other dropdowns first
+    document.querySelectorAll('.dropdown-menu').forEach(m => {
+      if (m !== menu) m.classList.remove('show');
+    });
+
+    // Toggle current dropdown
+    menu.classList.toggle('show');
+  });
+});
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function () {
+  document.querySelectorAll('.dropdown-menu').forEach(menu => {
+    menu.classList.remove('show');
+  });
+});
+
+    // Tabs for frameworks
+// document.querySelectorAll('.dropdown-menu div').forEach(item => {
+//   item.addEventListener('click', function () {
+
+//     currentPlatform = this.dataset.platform;
+//     console.log("Current Platform:", currentPlatform);
+
+//     currentSteps = getStepsForPlatform(currentPlatform);
+//     currentStep = 0;
+
+//     loadStep(currentStep);
+
+//   });
+// });
+document.querySelectorAll('.dropdown-menu div').forEach(item => {
+  item.addEventListener('click', function (e) {
+
+    e.stopPropagation();
+
+    // Close dropdown after selecting option
+    document.querySelectorAll('.dropdown-menu').forEach(menu => {
+      menu.classList.remove('show');
+    });
+
+    currentPlatform = this.dataset.platform;
+    console.log("Current Platform:", currentPlatform);
+
+    currentSteps = getStepsForPlatform(currentPlatform);
+    currentStep = 0;
+
+    loadStep(currentStep);
+
+  });
+});
+loadStep(currentStep);
+document.getElementById("startWalkthroughBtn")
+  .addEventListener("click", function () {
+
+    document.getElementById("welcomeScreen").style.display = "none";
+    document.getElementById("mainContent").style.display = "block";
+
+    currentStep = 0;
+    loadStep(currentStep);
+    playStep();
+});
+  </script>
+
+</body>
+</html>
